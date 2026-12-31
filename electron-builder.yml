@@ -1,0 +1,61 @@
+# Packaging settings for Magnify (npm run dist:win / dist:mac, or the GitHub "Build Magnify" workflow).
+appId: app.magnify.desktop
+productName: Magnify
+copyright: Copyright © 2026 Magnify
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - resources/**
+  - package.json
+  - '!**/*.map'
+# The offline speech engine is a native add-on; it cannot run from inside the app.asar archive.
+asarUnpack:
+  - node_modules/sherpa-onnx-*/**
+npmRebuild: false
+artifactName: Magnify-${version}-${os}-${arch}.${ext}
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Magnify
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  installerSidebar: build/installerSidebar.bmp
+  uninstallerSidebar: build/installerSidebar.bmp
+  deleteAppDataOnUninstall: false   # never delete the church's songs and Bibles when uninstalling
+
+mac:
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+    - target: zip
+  # Beta builds are not signed or notarised (that needs a paid Apple developer account).
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  extendInfo:
+    NSMicrophoneUsageDescription: Magnify listens to the preacher to find Bible verses, and can show a live audio feed.
+    NSCameraUsageDescription: Magnify can show a camera or capture card as a background or full-screen feed.
+    NSScreenCaptureUsageDescription: Magnify can show a window or screen of this computer on the projector.
+dmg:
+  title: Install Magnify
+  background: build/dmg-background.png
+  iconSize: 96
+  window:
+    width: 660
+    height: 400
+  contents:
+    - { x: 180, y: 222, type: file }
+    - { x: 480, y: 222, type: link, path: /Applications }
